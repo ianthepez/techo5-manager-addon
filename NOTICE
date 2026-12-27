@@ -1,0 +1,9 @@
+TECHO5 Manager includes work from the TECHO5 project.
+
+TECHO5, https://github.com/HuskerMinion/techo5 (MIT)
+  techo5-manager/app/catalog.py: the settings list (sections, rows and labels) and the copy rules
+  are copied from TECHO5's tools/ha/echo_settings.py. The rules for finding TECHO5 devices and
+  folding their sub-devices (find_devices and helpers in techo5-manager/app/server.py) are adapted
+  from the same file.
+  TECHO5 is Copyright (c) 2026 TECHO5 contributors and is licensed under the MIT License, the same
+  text as LICENSE with that copyright holder.

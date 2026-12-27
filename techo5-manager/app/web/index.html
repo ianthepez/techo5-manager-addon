@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TECHO5 Manager</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Zm7 9a1 1 0 0 0-2 0 5 5 0 0 1-10 0 1 1 0 0 0-2 0 7 7 0 0 0 6 6.92V21H8a1 1 0 0 0 0 2h8a1 1 0 0 0 0-2h-3v-3.08A7 7 0 0 0 19 11Z"/></svg>
+    <h1>TECHO5 Manager</h1>
+    <span id="summary" class="summary"></span>
+  </div>
+  <div class="actions">
+    <button id="btn-refresh" class="btn" type="button">Refresh</button>
+    <button id="btn-check" class="btn" type="button">Check all for updates</button>
+    <button id="btn-update" class="btn primary" type="button" hidden>Update all</button>
+  </div>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<div class="toolbar">
+  <label class="toggle" title="When on, a change you make on one device is copied to every other device that has the same copyable setting">
+    <input type="checkbox" id="apply-all">
+    <span class="slider"></span>
+    <span class="tlabel">Apply changes to all devices</span>
+  </label>
+  <input type="search" id="filter" placeholder="Filter settings" aria-label="Filter settings">
+  <label class="check"><input type="checkbox" id="diff-only"> Differences only</label>
+  <span id="count" class="count"></span>
+</div>
+<div id="apply-note" class="note" hidden>All devices is ON. A change on one device goes to every other device that has that copyable setting. Rows marked <span class="tag">device only</span> never copy.</div>
+
+<main id="content" class="content"><div class="loading">Loading…</div></main>
+<div id="toast" class="toast" hidden role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
