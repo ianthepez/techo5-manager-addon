@@ -29,7 +29,27 @@ from catalog import SECTIONS  # noqa: E402
 
 WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web')
 PORT = int(os.environ.get('PORT', '8099'))
-SUPERVISOR_TOKEN = os.environ.get('SUPERVISOR_TOKEN', '').strip()
+
+
+def read_container_env(name):
+    """Read a variable from the S6 overlay container environment.
+
+    S6 starts the CMD with a minimal environment. The container variables, such as
+    SUPERVISOR_TOKEN, are stored in files and are loaded by with-contenv.
+    """
+    for folder in ('/run/s6/container_environment', '/var/run/s6/container_environment'):
+        try:
+            with open(os.path.join(folder, name), encoding='utf-8') as f:
+                return f.read().strip()
+        except OSError:
+            pass
+    return ''
+
+
+SUPERVISOR_TOKEN = (os.environ.get('SUPERVISOR_TOKEN', '').strip()
+                    or os.environ.get('HASSIO_TOKEN', '').strip()
+                    or read_container_env('SUPERVISOR_TOKEN')
+                    or read_container_env('HASSIO_TOKEN'))
 HA_URL = os.environ.get('HA_URL', '').strip()
 HA_TOKEN = os.environ.get('HA_TOKEN', '').strip()
 
@@ -605,10 +625,11 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     endpoints('rest')  # fail early on missing configuration
+    print('TECHO5 Manager %s starting on port %d. Supervisor token: %s' % (
+        os.environ.get('ADDON_VERSION', '1.0.1'), PORT, 'yes' if SUPERVISOR_TOKEN else 'no'), flush=True)
     try:
         reg = registry(force=True)
-        print('TECHO5 Manager %s ready on port %d. TECHO5 device(s): %s' % (
-            os.environ.get('ADDON_VERSION', '1.0.0'), PORT, ', '.join(reg['names']) or 'none'), flush=True)
+        print('TECHO5 Manager ready. TECHO5 device(s): %s' % (', '.join(reg['names']) or 'none'), flush=True)
     except Exception as e:  # noqa: BLE001 - Home Assistant may still be starting
         print('TECHO5 Manager starting on port %d. Home Assistant is not ready yet: %s' % (PORT, e), flush=True)
     server = ThreadingHTTPServer(('0.0.0.0', PORT), Handler)

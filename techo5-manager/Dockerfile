@@ -5,6 +5,8 @@ RUN apk add --no-cache python3
 
 WORKDIR /app
 COPY app /app
+COPY start.sh /start.sh
+RUN chmod a+x /start.sh
 
 ENV PYTHONUNBUFFERED=1
-CMD [ "python3", "/app/server.py" ]
+CMD [ "/start.sh" ]
