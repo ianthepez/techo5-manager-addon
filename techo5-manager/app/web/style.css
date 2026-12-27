@@ -131,18 +131,18 @@ section.sec { margin: 0 0 22px; }
   overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--card);
 }
-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+table { table-layout: fixed; border-collapse: separate; border-spacing: 0; width: 100%; min-width: 760px; font-size: 13px; }
 th, td { padding: 6px 10px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--border); }
 tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
 thead th {
   position: sticky; top: 0; z-index: 3;
   background: var(--card2); font-size: 12px; color: var(--muted); font-weight: 600;
-  white-space: nowrap;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 th.setting, td.setting {
   position: sticky; left: 0; z-index: 2;
   background: var(--card);
-  min-width: 210px; max-width: 300px; font-weight: 500;
+  width: 260px; font-weight: 500;
 }
 thead th.setting { z-index: 4; background: var(--card2); }
 td.setting .label { display: inline; }
@@ -168,7 +168,8 @@ td.cell select, td.cell input[type="number"], td.cell input[type="text"] {
 }
 td.cell input[type="number"] { width: 86px; }
 td.cell input[type="text"] { width: 150px; }
-td.cell select { max-width: 230px; }
+td.cell select { max-width: 100%; }
+td.cell input[type="text"] { max-width: 100%; }
 td.cell select:focus, td.cell input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
 
 label.switch { display: inline-block; position: relative; width: 38px; height: 22px; vertical-align: middle; cursor: pointer; }

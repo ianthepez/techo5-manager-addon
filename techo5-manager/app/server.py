@@ -647,7 +647,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     endpoints('rest')  # fail early on missing configuration
     print('TECHO5 Manager %s starting on port %d. Supervisor token: %s' % (
-        os.environ.get('ADDON_VERSION', '1.0.2'), PORT, 'yes' if SUPERVISOR_TOKEN else 'no'), flush=True)
+        os.environ.get('ADDON_VERSION', '1.0.3'), PORT, 'yes' if SUPERVISOR_TOKEN else 'no'), flush=True)
     try:
         reg = registry(force=True)
         print('TECHO5 Manager ready. TECHO5 device(s): %s' % (', '.join(reg['names']) or 'none'), flush=True)

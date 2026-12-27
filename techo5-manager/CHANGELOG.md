@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Fix: device columns did not line up between sections. Every table now uses the same fixed column widths.
+
 ## 1.0.2
 
 - Fix: offline devices showed as online. A device is online only when at least half of its entities are available.
