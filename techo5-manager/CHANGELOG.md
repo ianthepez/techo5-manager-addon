@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Fix: offline devices showed as online. A device is online only when at least half of its entities are available.
+- Offline devices now show `offline` in every cell, and apply-to-all skips them.
+
 ## 1.0.1
 
 - Fix: the add-on stopped at start because it did not get the Supervisor token. It now starts through `with-contenv`.

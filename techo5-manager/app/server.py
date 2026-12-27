@@ -287,6 +287,28 @@ def fetch_states():
     return {s['entity_id']: s for s in states if isinstance(s, dict) and 'entity_id' in s}
 
 
+def device_online(reg, states):
+    """{device name: True if the device is online}.
+
+    A device is online when at least half of its entities are available. A few entities, such as
+    the Assistant and Finished speaking detection selects, stay available in Home Assistant while
+    the device is off, so one available entity does not mean the device is online.
+    """
+    online = {}
+    for d in reg['names']:
+        total = avail = 0
+        for m in reg['table'].values():
+            e = m.get(d)
+            if not e:
+                continue
+            total += 1
+            st = states.get(e)
+            if st and st.get('state') != 'unavailable':
+                avail += 1
+        online[d] = avail > 0 and avail * 2 >= total
+    return online
+
+
 def make_cell(eid, states):
     st = states.get(eid)
     if not st:
@@ -304,18 +326,7 @@ def snapshot(force=False):
     states = fetch_states()
     names, table = reg['names'], reg['table']
 
-    online = {}
-    for d in names:
-        ok = False
-        for m in table.values():
-            e = m.get(d)
-            if not e:
-                continue
-            st = states.get(e)
-            if st and st.get('state') != 'unavailable':
-                ok = True
-                break
-        online[d] = ok
+    online = device_online(reg, states)
 
     sections = []
     for title, icon, note, rows in SECTIONS:
@@ -324,7 +335,13 @@ def snapshot(force=False):
             m = table.get(key)
             if not m:
                 continue
-            cells = {d: make_cell(m[d], states) for d in names if d in m}
+            cells = {}
+            for d in names:
+                if d in m:
+                    cell = make_cell(m[d], states)
+                    if not online[d]:
+                        cell['available'] = False  # the whole device is offline
+                    cells[d] = cell
             if not cells:
                 continue
             domain = next(iter(cells.values()))['entity_id'].split('.', 1)[0]
@@ -417,11 +434,15 @@ def apply_value(entity_id, value, apply_all, states=None, reg=None):
     go = {entity_id: src_dev}
     skipped = []
     if apply_all and COPY.get(key, False):
+        online = device_online(reg, states)
         for d in names:
             if d == src_dev:
                 continue
             e = table[key].get(d)
             if not e:
+                continue
+            if not online.get(d, False):
+                skipped.append('%s (offline)' % d)
                 continue
             st = states.get(e)
             s = st.get('state') if st else None
@@ -626,7 +647,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     endpoints('rest')  # fail early on missing configuration
     print('TECHO5 Manager %s starting on port %d. Supervisor token: %s' % (
-        os.environ.get('ADDON_VERSION', '1.0.1'), PORT, 'yes' if SUPERVISOR_TOKEN else 'no'), flush=True)
+        os.environ.get('ADDON_VERSION', '1.0.2'), PORT, 'yes' if SUPERVISOR_TOKEN else 'no'), flush=True)
     try:
         reg = registry(force=True)
         print('TECHO5 Manager ready. TECHO5 device(s): %s' % (', '.join(reg['names']) or 'none'), flush=True)
